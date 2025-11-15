@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tic Tac Toe</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            text-align: center;
+            font-family: 'Arial', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        main {
+            width: 100%;
+            padding: 2rem;
+        }
+        
+        h1 {
+            color: #ebf650;
+            font-size: 3.5rem;
+            margin-bottom: 2rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            letter-spacing: 2px;
+        }
+        
+        .container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 2rem 0;
+        }
+        
+        .game {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            background: rgba(255,255,255,0.1);
+            padding: 1.5rem;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+        }
+        
+        .box {
+            height: 120px;
+            width: 120px;
+            border-radius: 15px;
+            border: none;
+            background: linear-gradient(145deg,#F9DCC4, #e6e6e6);
+            box-shadow: 1px 1px 2px rgba(0,0,0,0.2), -1px -1px 2px rgba(255,255,255,0.7);
+            font-size: 3rem;
+            font-weight: bold;
+            color: #667eea;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .box:hover:not(:disabled) {
+            transform: scale(1.05);
+            box-shadow: 7px 7px 20px rgba(0,0,0,0.3), -7px -7px 20px rgba(255,255,255,0.8);
+        }
+        
+        .box:active:not(:disabled) {
+            transform: scale(0.95);
+        }
+        
+        .box:disabled {
+            cursor: not-allowed;
+        }
+        
+        #reset {
+            padding: 1rem 3rem;
+            background: linear-gradient(145deg, #ff6b6b, #ee5a6f);
+            color: white;
+            border-radius: 50px;
+            border: none;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            transition: all 0.3s ease;
+            margin-top: 2rem;
+        }
+        
+        #reset:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 20px rgba(0,0,0,0.4);
+        }
+        
+        #reset:active {
+            transform: translateY(-1px);
+        }
+        
+        .msg-container {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(145deg, #fff, #f0f0f0);
+            padding: 3rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+            z-index: 100;
+            animation: slideIn 0.3s ease;
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translate(-50%, -60%);
+                opacity: 0;
+            }
+            to {
+                transform: translate(-50%, -50%);
+                opacity: 1;
+            }
+        }
+        
+        #msg {
+            color: #667eea;
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 1.5rem;
+        }
+        
+        #new {
+            padding: 0.8rem 2rem;
+            background: linear-gradient(145deg, #51cf66, #37b24d);
+            color: white;
+            border-radius: 50px;
+            border: none;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            transition: all 0.3s ease;
+        }
+        
+        #new:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 20px rgba(0,0,0,0.4);
+        }
+        
+        .hide {
+            display: none;
+        }
+        
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.5rem;
+            }
+            
+            .box {
+                height: 90px;
+                width: 90px;
+                font-size: 2.5rem;
+            }
+            
+            .game {
+                gap: 0.7rem;
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <div class="msg-container hide">
+            <p id="msg">Winner</p>
+            <button id="new">New Game</button>
+        </div>
+        <h1>Tic Tac Toe</h1>
+        <div class="container">
+            <div class="game">
+                <button class="box"></button>
+                <button class="box"></button>
+                <button class="box"></button>
+                <button class="box"></button>
+                <button class="box"></button>
+                <button class="box"></button>
+                <button class="box"></button>
+                <button class="box"></button>
+                <button class="box"></button>
+            </div>
+        </div>
+        <button id="reset">Reset Game</button>
+    </main>
+    
+    <script>
+        let boxes = document.querySelectorAll(".box");
+        let resetBtn = document.querySelector("#reset");
+        let newGameBtn = document.querySelector("#new");
+        let msgContainer = document.querySelector(".msg-container");
+        let msg = document.querySelector("#msg");
+        let turnO = true;
+        let moveCount = 0;
+        
+        const winPatterns = [
+            [0,1,2],
+            [3,4,5],
+            [6,7,8],
+            [0,3,6],
+            [1,4,7],
+            [2,5,8],
+            [0,4,8],
+            [2,4,6]
+        ];
+        
+        boxes.forEach((box) => {
+            box.addEventListener("click", () => {
+                if (turnO === true) {
+                    box.innerText = "O";
+                    box.style.color = "#667eea";
+                    turnO = false;
+                } else {
+                    box.innerText = "X";
+                    box.style.color = "#ff6b6b";
+                    turnO = true;
+                }
+                box.disabled = true;
+                moveCount++;
+                checkWinner();
+            });
+        });
+        
+        const resetGame = () => {
+            turnO = true;
+            moveCount = 0;
+            enableBoxes();
+            msgContainer.classList.add("hide");
+        };
+        
+        const disableBoxes = () => {
+            for (let box of boxes) {
+                box.disabled = true;
+            }
+        };
+        
+        const enableBoxes = () => {
+            for (let box of boxes) {
+                box.disabled = false;
+                box.innerText = "";
+            }
+        };
+        
+        const showWinner = (winner) => {
+            msg.innerText = `Congratulations! Winner is ${winner}`;
+            msgContainer.classList.remove("hide");
+            disableBoxes();
+        };
+        
+        const showDraw = () => {
+            msg.innerText = "It's a Draw! Play Again";
+            msgContainer.classList.remove("hide");
+            disableBoxes();
+        };
+        
+        const checkWinner = () => {
+            let winnerFound = false;
+            
+            for (let pattern of winPatterns) {
+                let pos1val = boxes[pattern[0]].innerText;
+                let pos2val = boxes[pattern[1]].innerText;
+                let pos3val = boxes[pattern[2]].innerText;
+                
+                if (pos1val !== "" && pos2val !== "" && pos3val !== "") {
+                    if (pos1val === pos2val && pos2val === pos3val) {
+                        showWinner(pos1val);
+                        winnerFound = true;
+                        return;
+                    }
+                }
+            }
+            
+            if (!winnerFound && moveCount === 9) {
+                showDraw();
+            }
+        };
+        
+        newGameBtn.addEventListener("click", resetGame);
+        resetBtn.addEventListener("click", resetGame);
+    </script>
+</body>
+</html>
